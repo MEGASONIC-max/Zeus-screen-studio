@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11100e">
+  <meta name="description" content="Zeus Screen Studio — explore television shows and browse episode guides.">
+  <title>Zeus Screen Studio — Stories on screen</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11100e;
+      --panel: #191815;
+      --text: #eeeae1;
+      --muted: #9b978d;
+      --line: #34312b;
+      --orange: #e77c4d;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, .card:focus-visible {
+      outline: 2px solid var(--orange); outline-offset: 3px;
+    }
+    .topbar {
+      height: 78px; border-bottom: 1px solid var(--line); display: flex;
+      align-items: center; justify-content: space-between; padding: 0 5.5%;
+      position: relative; z-index: 4; background: var(--bg);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 12px; font-weight: 800; letter-spacing: .09em; }
+    .brand i { font-style: normal; color: var(--muted); font-size: 9px; font-weight: 500; margin-left: 4px; letter-spacing: .1em; }
+    .brand-mark {
+      display: grid; place-items: center; width: 31px; height: 31px;
+      color: var(--bg); background: var(--orange); font: italic 21px var(--serif);
+    }
+    .desktop-nav { display: flex; gap: 38px; font-size: 12px; color: var(--muted); }
+    .desktop-nav a:hover, .desktop-nav a.active { color: var(--text); }
+    .top-right { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 10px monospace; letter-spacing: .09em; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #a6ba7a; }
+    .menu-toggle { display: none; background: none; border: 1px solid var(--line); color: var(--text); padding: 8px 12px; }
+    .hero {
+      padding: 74px 10.5% 75px; min-height: 588px; display: grid;
+      grid-template-columns: 1.05fr .95fr; gap: 9%; position: relative;
+    }
+    .hero-copy { padding-top: 13px; }
+    .eyebrow {
+      margin: 0 0 27px; display: flex; align-items: center; gap: 11px;
+      color: #b6afa2; font: 9px monospace; letter-spacing: .12em;
+    }
+    .eyebrow-line { width: 34px; height: 1px; background: var(--orange); }
+    h1, h2 { font-weight: 500; letter-spacing: -.055em; }
+    h1 { font-size: clamp(58px, 7.4vw, 100px); line-height: .98; margin: 0 0 24px; }
+    h1 em, h2 em { font-family: var(--serif); font-weight: 400; color: var(--orange); }
+    .intro { max-width: 365px; color: #aaa59b; font-size: 13px; line-height: 1.8; margin-bottom: 30px; }
+    .search {
+      height: 51px; border: 1px solid #625d53; display: flex; align-items: center;
+      padding-left: 14px; max-width: 455px;
+    }
+    .search-icon { color: var(--orange); font-size: 22px; margin-right: 10px; }
+    .search input { min-width: 0; flex: 1; background: none; border: 0; outline: 0; color: var(--text); font-size: 12px; }
+    .search input::placeholder { color: #77736a; }
+    .search button, .more-button {
+      height: 100%; border: 0; background: var(--orange); color: #17120f;
+      padding: 0 17px; font: 10px monospace; letter-spacing: .07em;
+    }
+    .search button:hover, .more-button:hover { background: #f09366; }
+    .search-foot {
+      max-width: 455px; display: flex; justify-content: space-between; color: #77736a;
+      font: 8px monospace; letter-spacing: .1em; margin-top: 12px;
+    }
+    .hero-art { height: 420px; position: relative; overflow: hidden; background: linear-gradient(155deg,#b8744d,#d28c63 40%,#6e4439); }
+    .art-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(#fff2 1px,transparent 1px),linear-gradient(90deg,#fff2 1px,transparent 1px);
+      background-size: 36px 36px; opacity: .3;
+    }
+    .sun { position: absolute; width: 145px; height: 145px; border-radius: 50%; background: #e5bd82; right: 17%; top: 14%; }
+    .mountain {
+      position: absolute; bottom: 0; left: -6%; width: 115%; height: 60%;
+      clip-path: polygon(0 85%,17% 34%,31% 61%,50% 9%,69% 60%,83% 24%,100% 77%,100% 100%,0 100%);
+    }
+    .mountain-back { background: #805449; transform: translateY(-25px); opacity: .78; }
+    .mountain-front {
+      background: linear-gradient(135deg,#4c3a34,#262b29); height: 46%;
+      clip-path: polygon(0 64%,20% 28%,34% 74%,57% 13%,76% 60%,88% 32%,100% 77%,100% 100%,0 100%);
+    }
+    .art-caption {
+      position: absolute; bottom: 17px; left: 19px; right: 19px; display: flex;
+      justify-content: space-between; color: #f3dfc4; font: 8px monospace; letter-spacing: .1em;
+    }
+    .art-vertical {
+      position: absolute; right: 12px; top: 18px; writing-mode: vertical-rl;
+      color: #f3dfc4; font: 8px monospace; letter-spacing: .12em;
+    }
+    .hero-side-note {
+      position: absolute; right: 4%; bottom: 38px; writing-mode: vertical-rl;
+      color: #77736a; font: 8px monospace; letter-spacing: .13em;
+    }
+    .hero-side-note span { color: var(--orange); font-size: 15px; margin-top: 10px; }
+    .catalog { border-top: 1px solid var(--line); padding: 58px 10.5% 45px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 26px; }
+    .section-head .eyebrow { margin-bottom: 15px; }
+    h2 { font-size: 41px; margin: 0; }
+    .catalog-controls { display: flex; align-items: center; gap: 25px; color: var(--muted); font: 9px monospace; letter-spacing: .08em; }
+    .text-button { background: none; border: 0; color: var(--text); font: 9px monospace; }
+    .text-button span { color: var(--orange); font-size: 16px; margin-left: 5px; }
+    .cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 24px 16px; }
+    .card { min-width: 0; cursor: pointer; }
+    .poster { aspect-ratio: 3/4; background: #25231f; position: relative; overflow: hidden; }
+    .poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+    .card:hover .poster img { transform: scale(1.04); }
+    .poster-placeholder {
+      height: 100%; display: grid; place-items: center; color: #766e61;
+      background: linear-gradient(145deg,#302d27,#181715); font: 36px var(--serif);
+    }
+    .rating { position: absolute; top: 9px; left: 9px; background: #11100ede; padding: 6px 8px; color: #f1d6a2; font: 9px monospace; }
+    .card-meta { display: flex; justify-content: space-between; color: var(--muted); font: 8px monospace; letter-spacing: .05em; margin-top: 12px; }
+    .card h3 { font-weight: 600; font-size: 14px; line-height: 1.4; margin: 7px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .genre { color: #827d73; font-size: 10px; }
+    .status { font-size: 12px; color: var(--muted); padding: 15px 0; }
+    .status.error { color: #e59a78; }
+    .pagination { border-top: 1px solid var(--line); margin-top: 35px; padding-top: 18px; display: flex; justify-content: space-between; align-items: center; color: #77736a; font: 8px monospace; letter-spacing: .08em; }
+    .more-button { height: 37px; padding: 0 13px; font-size: 9px; }
+    .more-button:disabled { opacity: .55; cursor: wait; }
+    .about { border-top: 1px solid var(--line); padding: 66px 10.5%; display: flex; justify-content: space-between; align-items: end; gap: 40px; }
+    .about .eyebrow { margin-bottom: 18px; }
+    .about > p { max-width: 380px; color: var(--muted); font-size: 12px; line-height: 1.9; margin: 0 0 5px; }
+    footer { border-top: 1px solid var(--line); padding: 23px 5.5%; display: flex; justify-content: space-between; align-items: center; color: #77736a; font: 8px monospace; letter-spacing: .1em; }
+    footer .brand { color: var(--text); font: 800 10px Arial,sans-serif; }
+    .show-dialog {
+      width: min(620px,calc(100% - 32px)); max-height: 85vh; overflow: auto;
+      background: var(--panel); color: var(--text); border: 1px solid #575247; padding: 30px;
+    }
+    .show-dialog::backdrop { background: #000b; }
+    .dialog-close { position: sticky; float: right; top: 0; border: 0; background: none; color: var(--text); font-size: 27px; }
+    .detail-head { display: flex; gap: 22px; align-items: start; }
+    .detail-head img { width: 130px; max-height: 190px; object-fit: cover; }
+    .detail-head h2 { font-size: 28px; margin: 0 0 10px; }
+    .detail-head p, .episode-list { font-size: 12px; color: var(--muted); line-height: 1.8; }
+    .show-dialog h3 { font: 10px monospace; color: var(--orange); letter-spacing: .1em; margin-top: 28px; }
+    .episode-list { list-style: none; padding: 0; }
+    .episode-list li { border-top: 1px solid var(--line); padding: 9px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 900px) {
+      .hero { padding: 58px 7%; gap: 5%; min-height: 530px; }
+      .hero-art { height: 360px; }
+      .catalog, .about { padding-left: 7%; padding-right: 7%; }
+      .cards { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .hero-side-note { display: none; }
+    }
+    @media (max-width: 620px) {
+      .topbar { height: 66px; padding: 0 5%; }
+      .desktop-nav {
+        display: none; position: absolute; top: 65px; left: 0; right: 0; padding: 20px 5%;
+        background: var(--panel); border-bottom: 1px solid var(--line); flex-direction: column; gap: 18px;
+      }
+      .desktop-nav.open { display: flex; }
+      .menu-toggle { display: block; }
+      .catalog-label, .live-dot { display: none; }
+      .hero { display: flex; flex-direction: column; padding: 44px 6% 50px; gap: 34px; }
+      .hero-copy { padding: 0; }
+      h1 { font-size: 68px; }
+      .hero-art { width: 100%; height: 300px; }
+      .search button { padding: 0 11px; }
+      .search-foot { font-size: 7px; }
+      .catalog { padding: 43px 6% 35px; }
+      .section-head { align-items: start; gap: 14px; flex-direction: column; }
+      .section-head h2 { font-size: 35px; }
+      .catalog-controls { width: 100%; justify-content: space-between; }
+      .cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 12px; }
+      .card h3 { font-size: 12px; }
+      .pagination { align-items: start; gap: 17px; flex-direction: column; line-height: 1.7; }
+      .about { padding: 48px 6%; display: block; }
+      .about > p { margin-top: 24px; }
+      footer { padding: 20px 5%; gap: 14px; flex-wrap: wrap; }
+      footer > span:nth-child(2) { display: none; }
+      .detail-head img { width: 95px; }
+      .show-dialog { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Zeus Screen Studio home">
+      <span class="brand-mark">Z</span><span>ZEUS <i>SCREEN STUDIO</i></span>
+    </a>
+    <nav class="desktop-nav" id="mainNav" aria-label="Main navigation">
+      <a class="active" href="#home">Discover</a>
+      <a href="#popular">Series</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="top-right">
+      <span class="live-dot"></span><span class="catalog-label">OPEN CATALOG</span>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">MENU</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>01 / THE SCREEN INDEX</span><span class="eyebrow-line"></span><span>INDEPENDENT CATALOG</span></p>
+        <h1>Stories live<br>on <em>screen.</em></h1>
+        <p class="intro">A field guide to television. Explore the series, people and episodes that shape what we watch.</p>
+        <form id="searchForm" class="search" role="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <label class="sr-only" for="searchInput">Search television titles</label>
+          <input id="searchInput" name="q" autocomplete="off" placeholder="Search titles, genres, years…">
+          <button type="submit">SEARCH <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="search-foot"><span>SEARCH THE GLOBAL TV INDEX</span><span>POWERED BY TVMAZE</span></div>
+      </div>
+      <div class="hero-art" aria-label="Decorative sunset over mountains">
+        <div class="art-grid"></div><div class="sun"></div>
+        <div class="mountain mountain-back"></div><div class="mountain mountain-front"></div>
+        <div class="art-caption"><span>THE EVENING INDEX</span><span>NO. 001 — ONGOING</span></div>
+        <div class="art-vertical">A STUDY IN SERIAL STORYTELLING</div>
+      </div>
+      <div class="hero-side-note">CURATED FOR THE CURIOUS <span>↓</span></div>
+    </section>
+
+    <section class="catalog" id="popular">
+      <div class="section-head">
+        <div><p class="eyebrow"><span>02 / CURRENTLY IN ROTATION</span></p><h2 id="sectionTitle">Selected <em>series</em></h2></div>
+        <div class="catalog-controls">
+          <span id="resultCount">CONNECTING TO CATALOG</span>
+          <button class="text-button" id="refreshButton" type="button">REFRESH <span aria-hidden="true">↻</span></button>
+        </div>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Connecting to the public TV catalog…</div>
+      <div class="cards" id="cards"></div>
+      <div class="pagination">
+        <span>DATA SOURCED FROM TVMAZE · IMAGES AND METADATA BELONG TO THEIR RESPECTIVE OWNERS</span>
+        <button id="moreButton" class="more-button" type="button">LOAD MORE TITLES <span aria-hidden="true">↓</span></button>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div><p class="eyebrow"><span>03 / A NOTE ON THE INDEX</span></p><h2>Made for people<br>who <em>love a good story.</em></h2></div>
+      <p>Zeus Screen Studio is an independent television discovery experience. Browse a public series catalog, look up episode guides and find your next watch. This site is not affiliated with Netflix or any streaming service.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#home"><span class="brand-mark">Z</span><span>ZEUS <i>SCREEN STUDIO</i></span></a>
+    <span>AN INDEPENDENT SCREEN INDEX</span>
+    <span>© <span id="year"></span> · BUILT FOR DISCOVERY</span>
+  </footer>
+
+  <dialog id="showDialog" class="show-dialog" aria-labelledby="dialogTitle">
+    <button class="dialog-close" id="dialogClose" aria-label="Close details" type="button">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <script>
+    (() => {
+      const API = "https://api.tvmaze.com";
+      const cards = document.querySelector("#cards");
+      const statusLine = document.querySelector("#status");
+      const resultCount = document.querySelector("#resultCount");
+      const sectionTitle = document.querySelector("#sectionTitle");
+      const searchForm = document.querySelector("#searchForm");
+      const searchInput = document.querySelector("#searchInput");
+      const moreButton = document.querySelector("#moreButton");
+      const dialog = document.querySelector("#showDialog");
+      const dialogContent = document.querySelector("#dialogContent");
+
+      let page = 0;
+      let searchMode = false;
+      let loading = false;
+
+      document.querySelector("#year").textContent = new Date().getFullYear();
+
+      function escapeHtml(value = "") {
+        return String(value).replace(/[&<>"']/g, character => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function plainText(html = "") {
+        const parsed = new DOMParser().parseFromString(html, "text/html");
+        return parsed.body.textContent.trim();
+      }
+
+      function renderShow(show) {
+        const image = show.image?.medium || show.image?.original || "";
+        const genres = show.genres?.slice(0, 2).join(" / ") || "Series";
+        const rating = show.rating?.average ? `★ ${show.rating.average}` : "SERIES";
+        const year = show.premiered?.slice(0, 4) || "YEAR N/A";
+        const imageMarkup = image
+          ? `<img src="${escapeHtml(image)}" alt="Poster for ${escapeHtml(show.name)}" loading="lazy">`
+          : `<div class="poster-placeholder" aria-hidden="true">Z</div>`;
+
+        return `<article class="card" tabindex="0" role="button"
+          aria-label="View details for ${escapeHtml(show.name)}" data-show="${Number(show.id)}">
+          <div class="poster">${imageMarkup}<span class="rating">${escapeHtml(rating)}</span></div>
+          <div class="card-meta"><span>${escapeHtml(year)}</span><span>${escapeHtml(show.status || "SERIES").toUpperCase()}</span></div>
+          <h3>${escapeHtml(show.name)}</h3><span class="genre">${escapeHtml(genres)}</span>
+        </article>`;
+      }
+
+      async function getJson(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
+        return response.json();
+      }
+
+      async function loadCatalog({ reset = false } = {}) {
+        if (loading) return;
+        loading = true;
+
+        if (reset) {
+          page = 0;
+          cards.replaceChildren();
+          statusLine.textContent = searchMode ? "Searching the public catalog…" : "Loading the public catalog…";
+          statusLine.classList.remove("error");
+          moreButton.hidden = searchMode;
+        }
+
+        moreButton.disabled = true;
+
+        try {
+          const query = searchInput.value.trim();
+          const url = searchMode
+            ? `${API}/search/shows?q=${encodeURIComponent(query)}`
+            : `${API}/shows?page=${page}`;
+
+          const data = await getJson(url);
+          const shows = searchMode ? data.map(item => item.show).filter(Boolean) : data;
+
+          if (!shows.length && page === 0) {
+            statusLine.textContent = "No titles found. Try another search.";
+            resultCount.textContent = "0 RESULTS";
+            moreButton.hidden = true;
+            return;
+          }
+
+          statusLine.textContent = "";
+          statusLine.classList.remove("error");
+          cards.insertAdjacentHTML("beforeend", shows.map(renderShow).join(""));
+          resultCount.textContent = searchMode
+            ? `${shows.length} SEARCH RESULTS`
+            : `${cards.children.length} TITLES IN VIEW`;
+
+          page += 1;
+          moreButton.hidden = searchMode || shows.length === 0;
+        } catch (error) {
+          statusLine.textContent = `${error.message} Check your connection and try again.`;
+          statusLine.classList.add("error");
+          moreButton.hidden = false;
+        } finally {
+          loading = false;
+          moreButton.disabled = false;
+        }
+      }
+
+      async function openDetails(id) {
+        dialogContent.innerHTML = '<p class="status">Loading series details…</p>';
+        if (!dialog.open) dialog.showModal();
+
+        try {
+          const show = await getJson(`${API}/shows/${encodeURIComponent(id)}?embed=episodes`);
+          const episodes = show._embedded?.episodes || [];
+          const image = show.image?.medium || "";
+          const synopsis = plainText(show.summary || "No synopsis available.");
+          const episodeItems = episodes.slice(0, 12).map(episode => {
+            const season = String(episode.season || 0).padStart(2, "0");
+            const number = String(episode.number || 0).padStart(2, "0");
+            const airdate = episode.airdate ? ` <span>(${escapeHtml(episode.airdate)})</span>` : "";
+            return `<li>S${season} · E${number} — ${escapeHtml(episode.name || "Untitled episode")}${airdate}</li>`;
+          }).join("");
+
+          dialogContent.innerHTML = `
+            <div class="detail-head">
+              ${image ? `<img src="${escapeHtml(image)}" alt="Poster for ${escapeHtml(show.name)}">` : ""}
+              <div>
+                <p class="eyebrow">SERIES FILE / ${Number(show.id)}</p>
+                <h2 id="dialogTitle">${escapeHtml(show.name || "Series details")}</h2>
+                <p>${escapeHtml([show.premiered?.slice(0, 4), show.status, show.genres?.join(" · ")].filter(Boolean).join(" / "))}</p>
+                <p>${escapeHtml(synopsis)}</p>
+              </div>
+            </div>
+            <h3>EPISODE GUIDE · FIRST 12</h3>
+            <ul class="episode-list">${episodeItems || "<li>No episode guide available.</li>"}</ul>
+            <p class="genre">Catalog data and images provided by TVmaze.</p>`;
+        } catch (error) {
+          dialogContent.innerHTML = `<p class="status error">${escapeHtml(error.message)} Check your connection and try again.</p>`;
+        }
+      }
+
+      searchForm.addEventListener("submit", event => {
+        event.preventDefault();
+        if (!searchInput.value.trim()) {
+          searchInput.focus();
+          return;
+        }
+        searchMode = true;
+        sectionTitle.innerHTML = "Search <em>results</em>";
+        loadCatalog({ reset: true });
+        document.querySelector("#popular").scrollIntoView({ behavior: "smooth" });
+      });
+
+      moreButton.addEventListener("click", () => loadCatalog());
+
+      document.querySelector("#refreshButton").addEventListener("click", () => {
+        searchMode = false;
+        searchInput.value = "";
+        sectionTitle.innerHTML = "Selected <em>series</em>";
+        loadCatalog({ reset: true });
+      });
+
+      cards.addEventListener("click", event => {
+        const card = event.target.closest("[data-show]");
+        if (card) openDetails(card.dataset.show);
+      });
+
+      cards.addEventListener("keydown", event => {
+        const card = event.target.closest("[data-show]");
+        if (card && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          openDetails(card.dataset.show);
+        }
+      });
+
+      document.querySelector("#dialogClose").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog) dialog.close();
+      });
+
+      document.querySelector("#menuToggle").addEventListener("click", event => {
+        const nav = document.querySelector("#mainNav");
+        const isOpen = nav.classList.toggle("open");
+        event.currentTarget.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.querySelectorAll("#mainNav a").forEach(link => {
+        link.addEventListener("click", () => {
+          document.querySelector("#mainNav").classList.remove("open");
+          document.querySelector("#menuToggle").setAttribute("aria-expanded", "false");
+        });
+      });
+
+      loadCatalog({ reset: true });
+    })();
+  </script>
+</body>
+</html>
